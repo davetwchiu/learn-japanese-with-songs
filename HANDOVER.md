@@ -1,6 +1,6 @@
 # 聽歌學日文 — Handover Notes
 
-最後更新：2026-08-21（Asia/Hong_Kong）
+最後更新：2026-12-31（Asia/Hong_Kong）
 
 ## 1. Current snapshot
 
@@ -8,22 +8,22 @@
 - Primary full-function site: <https://uta-nihongo-davetchiu.d-chiu.workers.dev>
 - OpenAI read-only mirror: <https://uta-nihongo-davetchiu.davechiu.chatgpt.site>
 - Git branch: `main`
-- Cloudflare deployed source HEAD: `dd16982`
+- Cloudflare deployed source HEAD: `10ab5b4`
 - OpenAI Sites project ID: `appgprj_6a6c04056b208191bd5167021ce39a3e`
-- Latest deployed Sites version: 48
+- Latest deployed Sites version: 49
 - Hosted environment revision: 4
 - Storage: D1 binding `DB`; no R2 binding
-- Access: public Sites URL，另有 app-owned password gate
+- Access: both host URLs public for lesson reading; primary import/edit/delete require existing app-owned management password; mirror read-only
 
 現時 Git `origin` 是上方 GitHub repository。Cloudflare Worker 和 OpenAI
-Sites version 48 都使用 commit `dd16982`。Cloudflare 是唯一正常寫入來源；
+Sites version 49 都使用 commit `10ab5b4`。Cloudflare 是唯一正常寫入來源；
 OpenAI Sites 以 `MIRROR_READ_ONLY=1` 運行，會隱藏匯入／管理入口並拒絕
 POST、PATCH、DELETE，但相關程式碼沒有刪除。兩個 D1 仍是獨立 database，
 由已簽署的單向同步保持內容一致。
 
 Runtime 發佈完成後另有一個只更新本文件的 Git commit；依 documentation-only
 規則沒有為該 commit 重複 deploy。兩個站的 runtime source 仍完全相同，都是
-已完整驗證的 `dd16982`。
+已完整驗證的 `10ab5b4`。
 
 ## 2. Important security note
 
@@ -595,28 +595,22 @@ Sites source credentials are short-lived. Obtain a fresh credential when require
 
 ## 12. Current dual-hosting deployment
 
-Status as of 2026-08-21:
+Status as of 2026-12-31:
 
 - Primary Worker: `uta-nihongo-davetchiu`
 - Primary URL: <https://uta-nihongo-davetchiu.d-chiu.workers.dev>
-- Primary Worker version: `65156f29-574e-4fe1-86d6-91ef651d770e`
-- Retry Worker: `uta-nihongo-mirror-retry`
+- Primary Worker version: `dcd89b1a-b13d-4577-af53-76adc30c929f` (100%; deployment `1819fb13-e4b6-442f-b15a-eab99ca42c20`)
+- Retry Worker: `uta-nihongo-mirror-retry` (unchanged)
 - Retry Worker code version: `74cbf77b-e6b0-4e80-b9b4-bfc9e3dae50f`
 - Retry Worker current secret-change version: `0069df36-cf43-4e32-a718-fb027835df5b`
 - Retry schedule: `*/5 * * * *`
 - OpenAI mirror: <https://uta-nihongo-davetchiu.davechiu.chatgpt.site>
-- OpenAI Sites version: 48; environment revision: 4
-- Deployed source commit: `dd16982` (`main`, pushed to GitHub and Sites source)
-- D1: `uta-nihongo-davetchiu-db`
-- D1 ID: `133398ee-df1d-4a55-a7ea-1f88e418f83e`
-- D1 location: APAC; logical binding remains `DB`.
-- Migrations `0000`, `0001` and `0002` were applied successfully.
-- Cloudflare D1 has 24 songs / 24 unique slugs; outbox was 0 after the final
-  end-to-end validation.
-- Runtime source on both hosts is `dd16982`; the following Git HEAD is a
-  documentation-only handover update and was intentionally not redeployed.
+- OpenAI Sites version: 49; environment revision: 4; deployment `appgdep_6b35d2738780819193c4bfeac0ca60c5`
+- Deployed source commit: `10ab5b4401ab413f7d67bc88f6504cc62831f47e` (same exact GitHub and Sites source commit)
+- D1: `uta-nihongo-davetchiu-db`, ID `133398ee-df1d-4a55-a7ea-1f88e418f83e`, APAC; binding `DB` unchanged.
+- Existing migrations `0000`, `0001`, `0002` unchanged; this release performs no migration or song data write.
+- Live verification: both hosts return 26 songs, exactly matching slug sets. Mirror still read-only. No sync event injected; normal next authentic updates continue existing signed sync workflow.
 
-Both sites keep the existing password gate. `SITE_PASSWORD` and
-`MIRROR_SECRET` are platform secrets and were not committed or documented.
-Physical iPhone PWA/offline behavior still requires owner testing; desktop
-Browser checks do not prove physical Safari behavior.
+David approved password-free public lesson reading, while keeping the existing password for all administration. Root layout and GET song/list APIs no longer gate reading. Primary import and manage pages retain server-side auth; anonymous POST/PATCH/DELETE remain blocked, mirror still redirects management routes and blocks mutations. Login has safe local management-return destinations; service-worker cache v5 excludes management routes and authentication/import APIs. Existing secrets were not changed. Pinning the already locked tsx 4.23.1 fixed a pre-existing clean-install mismatch in development/test dependencies only.
+
+Validation: same commit normal and Cloudflare builds, TypeScript, ESLint, 31/31 tests, SW syntax, Wrangler dry-run and Git diff check passed. Cloudflare version preview and both live URLs verified without cookies: homepage and lesson HTTP 200 without password field; list/detail HTTP 200; auth status configured true and authenticated false; primary import and manage show password, unauthorized POST/PATCH/DELETE all HTTP 401; mirror redirects import/manage to home and all mutations return HTTP 403. Both serve SW v5. No real course was edited, no paid operation, no secrets read. Physical iPhone offline behavior and successful real password entry are not independently verified in this release; old cached PWA may need online refresh. This documentation commit alone does not require another deployment.
