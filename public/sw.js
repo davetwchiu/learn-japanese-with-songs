@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "uta-nihongo-offline-";
-const CACHE_NAME = `${CACHE_PREFIX}v4`;
+const CACHE_NAME = `${CACHE_PREFIX}v5`;
 const CORE_URLS = [
   "/",
   "/grammar",
@@ -10,12 +10,18 @@ const CORE_URLS = [
   "/icon-512.png",
 ];
 
+function isManagementPath(path) {
+  return /^\/import(?:\/|$)/.test(path) || /^\/songs\/[^/]+\/manage\/?$/.test(path) || path.startsWith("/api/auth") || path.startsWith("/api/import");
+}
+
 async function storeUrls(urls) {
   const cache = await caches.open(CACHE_NAME);
   const results = await Promise.all(
     [...new Set(urls)].map(async (url) => {
       try {
-        const request = new Request(url, {
+        const target = new URL(url, self.location.origin);
+        if (target.origin !== self.location.origin || isManagementPath(target.pathname)) return false;
+        const request = new Request(target, {
           cache: "reload",
           credentials: "include",
         });
@@ -97,8 +103,7 @@ self.addEventListener("fetch", (event) => {
   if (
     request.method !== "GET" ||
     url.origin !== self.location.origin ||
-    url.pathname.startsWith("/api/auth") ||
-    url.pathname.startsWith("/api/import")
+    isManagementPath(url.pathname)
   ) {
     return;
   }

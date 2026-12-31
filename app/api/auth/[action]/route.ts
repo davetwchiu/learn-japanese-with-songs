@@ -4,6 +4,7 @@ import {
   requestIsAuthenticated,
   sessionCookieHeader,
 } from "@/app/password-auth";
+import { managementDestination } from "@/app/management-destination";
 
 export async function GET(request: Request) {
   return Response.json(
@@ -47,8 +48,9 @@ export async function POST(
   const nativeForm = request.headers
     .get("content-type")
     ?.includes("application/x-www-form-urlencoded");
+  const formData = nativeForm ? await request.formData() : null;
   const password = nativeForm
-    ? String((await request.formData()).get("password") ?? "")
+    ? String(formData?.get("password") ?? "")
     : String(
         (
           (await request.json().catch(() => ({}))) as {
@@ -71,7 +73,7 @@ export async function POST(
       status: 303,
       headers: {
         "Cache-Control": "no-store",
-        Location: `/?signed_in=${Date.now()}`,
+        Location: `${managementDestination(formData?.get("returnTo"))}?signed_in=${Date.now()}`,
         "Set-Cookie": cookie,
       },
     });

@@ -1,10 +1,6 @@
-import { requestIsAuthenticated } from "@/app/password-auth";
 import { listStoredSongs } from "@/db";
 
-export async function GET(request: Request) {
-  if (!(await requestIsAuthenticated(request))) {
-    return Response.json({ error: "請先登入。" }, { status: 401 });
-  }
+export async function GET() {
   try {
     return Response.json({ songs: await listStoredSongs() });
   } catch (error) {

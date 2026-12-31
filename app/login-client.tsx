@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Link from "next/link";
+import { managementDestination } from "./management-destination";
 
 const OFFLINE_CACHE_PREFIX = "uta-nihongo-offline-";
 const LOGIN_TIMEOUT_MS = 15_000;
@@ -46,7 +48,8 @@ async function waitAtMost(promise: Promise<unknown>, milliseconds: number) {
   if (timeout !== undefined) window.clearTimeout(timeout);
 }
 
-export function LoginView() {
+export function LoginView({ returnTo = "/" }: { returnTo?: string }) {
+  const destinationPath = managementDestination(returnTo);
   const [password, setPassword] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
   const [message, setMessage] = useState("");
@@ -74,7 +77,7 @@ export function LoginView() {
       };
       if (!response.ok) throw new Error(result.error ?? "密碼不正確。");
       await waitAtMost(resetOfflineShell(), OFFLINE_RESET_WAIT_MS);
-      const destination = new URL("/", window.location.origin);
+      const destination = new URL(destinationPath, window.location.origin);
       destination.searchParams.set("signed_in", String(Date.now()));
       window.location.replace(destination.toString());
     } catch (error) {
@@ -97,10 +100,11 @@ export function LoginView() {
         <span className="brand-mark" aria-hidden="true">
           聴
         </span>
-        <span className="eyebrow">PRIVATE LIBRARY</span>
+        <span className="eyebrow">LESSON MANAGEMENT</span>
         <h1>聽歌學日文</h1>
-        <p>輸入網站密碼，繼續你的日文歌曲課堂。</p>
+        <p>閱讀課文無須密碼。請輸入管理密碼以匯入或修改課文。</p>
         <form action="/api/auth/login" method="post" onSubmit={submit}>
+          <input type="hidden" name="returnTo" value={destinationPath} />
           <label htmlFor="site-password">密碼</label>
           <input
             id="site-password"
@@ -113,9 +117,10 @@ export function LoginView() {
             required
           />
           <button type="submit" disabled={status === "loading"}>
-            {status === "loading" ? "登入中⋯⋯" : "進入網站 →"}
+            {status === "loading" ? "登入中⋯⋯" : "進入管理 →"}
           </button>
         </form>
+        <p><Link href="/">返回歌曲目錄</Link></p>
         {message && (
           <p className="login-error" role="alert">
             {message}

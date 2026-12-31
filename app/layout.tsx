@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import "./globals.css";
-import { isPasswordAuthenticated } from "./password-auth";
-import { LoginView } from "./login-client";
 import { isMirrorReadOnly } from "./runtime-mode";
 import { SiteModeProvider } from "./site-mode-client";
 
@@ -70,18 +68,13 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const authenticated = await isPasswordAuthenticated();
   const mirrorReadOnly = isMirrorReadOnly();
   return (
     <html lang="zh-HK">
       <body>
-        {authenticated ? (
-          <SiteModeProvider mirrorReadOnly={mirrorReadOnly}>
-            {children}
-          </SiteModeProvider>
-        ) : (
-          <LoginView />
-        )}
+        <SiteModeProvider mirrorReadOnly={mirrorReadOnly}>
+          {children}
+        </SiteModeProvider>
       </body>
     </html>
   );

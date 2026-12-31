@@ -14,12 +14,9 @@ function sameOrigin(request: Request): boolean {
 }
 
 export async function GET(
-  request: Request,
+  _request: Request,
   { params }: { params: Promise<{ slug: string }> },
 ) {
-  if (!(await requestIsAuthenticated(request))) {
-    return Response.json({ error: "請先登入。" }, { status: 401 });
-  }
   const { slug } = await params;
   const song = await findStoredSong(slug);
   return song

@@ -720,7 +720,7 @@ test("includes offline learning support and a manual update control", async () =
     readFile(new URL("../public/site.webmanifest", import.meta.url), "utf8"),
   ]);
   assert.match(worker, /CACHE_URLS/);
-  assert.match(worker, /\$\{CACHE_PREFIX\}v4/);
+  assert.match(worker, /\$\{CACHE_PREFIX\}v5/);
   assert.match(worker, /networkFirstNavigation/);
   assert.match(worker, /request\.mode === "navigate"/);
   assert.match(
